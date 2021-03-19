@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -67,6 +68,10 @@ public class IPDownloadManager : MonoBehaviour
         return _instance;
     }
 
+    private event Action<string> OnAnyDownloadJobStartEvent = null;//任一任务开始下载
+    private event Action<string> OnAnyDownloadJobPauseEvent = null;//任一任务暂停下载
+    private event Action<string> OnAnyDownloadJobCompleteEvent = null;//任一任务下载完成
+
     /// <summary>
     /// URL:下载任务请求
     /// </summary>
@@ -111,8 +116,8 @@ public class IPDownloadManager : MonoBehaviour
         DownloadJobHandler jobHandler = new DownloadJobHandler(url);
         jobHandler.OnReceiveTotalLengthEvent += (length) => { Debug.Log(length); };
         jobHandler.OnReceiveRemainingLengthEvent += (length) => { Debug.Log(length); };
-        jobHandler.OnReceiveDataEvent += (progress) => { Debug.Log(progress); };
-        jobHandler.OnDownloadJobCompleteEvent += (str) => 
+        jobHandler.OnReceiveDataEvent += (progress) => { Debug.Log(url + " " + progress); };
+        jobHandler.OnDownloadJobCompleteEvent += (str) =>
                  {
                      DownloadJobRequestTable.Remove(url);
                      Debug.Log(str);

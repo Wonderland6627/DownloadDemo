@@ -140,7 +140,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1e9f2545b11ee24089f13477a790bdc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  donwnloadUrl: 
+  donwnloadUrl1: https://down.qq.com/qqweb/TIM/android_apk/tim.apk
+  donwnloadUrl2: https://dldir1.qq.com/qqfile/qq/PCTIM/TIM3.3.5/TIM3.3.5.22018.exe
   appointName: 
 --- !u!4 &77070933
 Transform:

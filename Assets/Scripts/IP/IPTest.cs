@@ -6,35 +6,44 @@ using System.Net;
 
 public class IPTest : MonoBehaviour
 {
-    public string donwnloadUrl;
+    //https://down.qq.com/qqweb/TIM/android_apk/tim.apk
+    //https://dldir1.qq.com/qqfile/qq/PCTIM/TIM3.3.5/TIM3.3.5.22018.exe
+
+    public string donwnloadUrl1;
+    public string donwnloadUrl2;
+
     public string appointName;
 
     private void OnGUI()
     {
-        if (GUILayout.Button("Download1"))
+        /*if (GUILayout.Button("Download1"))
         {
             Download1();
-        }
+        }*/
 
-        GUILayout.Space(20);
-        if (GUILayout.Button("DownloadNew"))
+        if (GUILayout.Button("Download Job1"))
         {
-            Download2();
+            IPDownloadManager.GetInstance().StartDownloadJob(donwnloadUrl1, appointName);
         }
-        if (GUILayout.Button("StopDownload"))
+        if (GUILayout.Button("Stop Job1"))
         {
-            IPDownloadManager.GetInstance().StopDownloadJob(donwnloadUrl);
+            IPDownloadManager.GetInstance().StopDownloadJob(donwnloadUrl1);
+        }
+        GUILayout.Space(20);
+
+        if (GUILayout.Button("Download Job2"))
+        {
+            IPDownloadManager.GetInstance().StartDownloadJob(donwnloadUrl2, appointName);
+        }
+        if (GUILayout.Button("Stop Job2"))
+        {
+            IPDownloadManager.GetInstance().StopDownloadJob(donwnloadUrl2);
         }
     }
 
-    private void Download1()
+    /*private void Download1()
     {
         StartCoroutine(DownloadCor());
-    }
-
-    private void Download2()
-    {
-        IPDownloadManager.GetInstance().StartDownloadJob(donwnloadUrl, appointName);
     }
 
     private IEnumerator DownloadCor()
@@ -60,18 +69,5 @@ public class IPTest : MonoBehaviour
                 job.DisposeJob(true);
             }
         }
-    }
-
-    private IEnumerator DownloadHeadCor()
-    {
-        using (UnityWebRequest www = UnityWebRequest.Head(donwnloadUrl))
-        {
-            yield return www.SendWebRequest();
-
-            if (!www.isNetworkError || !www.isHttpError)
-            {
-                Debug.Log(www.GetRequestHeader(""));
-            }
-        }
-    }
+    }*/
 }
