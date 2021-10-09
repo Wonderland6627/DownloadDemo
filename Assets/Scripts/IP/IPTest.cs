@@ -23,22 +23,67 @@ public class IPTest : MonoBehaviour
 
         if (GUILayout.Button("Download Job1"))
         {
-            IPDownloadManager.GetInstance().StartDownloadJob(donwnloadUrl1, appointName);
+            StartDownloadJob(donwnloadUrl1, appointName);
         }
-        if (GUILayout.Button("Stop Job1"))
+        if (GUILayout.Button("Pause Job1"))
         {
-            IPDownloadManager.GetInstance().StopDownloadJob(donwnloadUrl1);
+            IPDownloadManager.GetInstance().PauseDownloadJob(donwnloadUrl1);
         }
         GUILayout.Space(20);
 
         if (GUILayout.Button("Download Job2"))
         {
-            IPDownloadManager.GetInstance().StartDownloadJob(donwnloadUrl2, appointName);
+            StartDownloadJob(donwnloadUrl2, appointName);
         }
-        if (GUILayout.Button("Stop Job2"))
+        if (GUILayout.Button("Pause Job2"))
         {
-            IPDownloadManager.GetInstance().StopDownloadJob(donwnloadUrl2);
+            IPDownloadManager.GetInstance().PauseDownloadJob(donwnloadUrl2);
         }
+    }
+
+    private void StartDownloadJob(string url, string appointName)
+    {
+        IPDownloadManager.GetInstance().
+            StartDownloadJob(url, appointName,
+                             OnTotalSizeInfo,
+                             OnRemainingSizeInfo,
+                             OnDataReceive,
+                             OnJobDownloading,
+                             OnJobComplete
+                             );
+    }
+
+    private void OnTotalSizeInfo(long size)
+    {
+        string withUnit = "";
+        IPDownloadExtension.ConverSize(size, ref withUnit);
+        Debug.Log("总大小：" + withUnit);
+    }
+
+    private void OnRemainingSizeInfo(long remainingSize)
+    {
+        string withUnit = "";
+        IPDownloadExtension.ConverSize(remainingSize, ref withUnit);
+        Debug.Log("剩余大小：" + withUnit);
+    }
+
+    private void OnDataReceive(float progress)
+    {
+        Debug.LogFormat("下载进度：{0:N2}%", progress * 100);
+    }
+
+    private void OnJobDownloading(long downloadSize)
+    {
+        string withUnit = "";
+        IPDownloadExtension.ConverSize(downloadSize, ref withUnit);
+        Debug.Log("已下载大小：" + withUnit);
+    }
+
+    private void OnJobComplete(long totalSize)
+    {
+        string withUnit = "";
+        IPDownloadExtension.ConverSize(totalSize, ref withUnit);
+        Debug.Log("下载完成：" + totalSize);
     }
 
     /*private void Download1()

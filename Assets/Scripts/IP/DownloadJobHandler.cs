@@ -21,6 +21,11 @@ public class DownloadFileInfo
         FilePath = FilePath.Replace('\\', '/');
 
         FileDirPath = FilePath.Substring(0, FilePath.LastIndexOf('/'));
+
+        if (!Directory.Exists(FileDirPath))
+        {
+            Directory.CreateDirectory(FileDirPath);
+        }
     }
 }
 
@@ -33,8 +38,13 @@ public class DownloadJobHandler : DownloadHandlerScript
     public DownloadFileInfo fileInfo;
 
     private string url;
-    private string tempFilePath;
-    private long fileTotalLength;
+    public string URL
+    {
+        get
+        {
+            return url;
+        }
+    }
     private long fileDownloadedLength;//已经下载的长度
     public long FileDownloadedLength
     {
@@ -43,10 +53,29 @@ public class DownloadJobHandler : DownloadHandlerScript
             return fileDownloadedLength;
         }
     }
+    private long fileTotalLength;//文件总大小
+    public long FileTotalLength
+    {
+        get
+        {
+            return fileTotalLength;
+        }
+    }
+    private float progress;
+    public float Progress
+    {
+        get
+        {
+            return progress;
+        }
+    }
+
+    private string tempFilePath;
 
     public event Action<long> OnReceiveTotalLengthEvent = null;//获取到文件整体大小
     public event Action<long> OnReceiveRemainingLengthEvent = null;//获取剩余需要下载的大小
     public event Action<float> OnReceiveDataEvent = null;
+    public event Action<long> OnJobDownloadingEvent = null;//任务正在下载时
     public event Action<string> OnDownloadJobCompleteEvent = null;
 
     public DownloadJobHandler(string url, string appointName = "") : base(new byte[1024 * 200])
@@ -100,7 +129,12 @@ public class DownloadJobHandler : DownloadHandlerScript
             fileStream.Write(data, 0, dataLength);
         }
         fileDownloadedLength += dataLength;
-        float progress = (float)fileDownloadedLength / fileTotalLength;
+        progress = (float)fileDownloadedLength / fileTotalLength;
+
+        if (OnJobDownloadingEvent != null)
+        {
+            OnJobDownloadingEvent.Invoke(fileDownloadedLength);
+        }
         if (OnReceiveDataEvent != null)
         {
             OnReceiveDataEvent.Invoke(progress);

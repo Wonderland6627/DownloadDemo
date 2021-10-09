@@ -6,6 +6,9 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.Networking;
 
+/// <summary>
+/// 下载拓展方法
+/// </summary>
 public class IPDownloadExtension
 {
     public const string DownloadFileNameSuffix = ".ipt";
@@ -38,6 +41,36 @@ public class IPDownloadExtension
 
         return match.Success;
     }
+
+    public static void ConverSize(long size, ref string sizeWithUnit)
+    {
+        if (size < 1024.00)
+        {
+            sizeWithUnit = size.ToString("F2") + " B";
+        }
+        else if (size >= 1024.00 && size < 1048576)
+        {
+            sizeWithUnit = (size / 1024.00).ToString("F2") + " KB";
+        }
+        else if (size >= 1048576 && size < 1073741824)
+        {
+            sizeWithUnit = (size / 1024.00 / 1024.00).ToString("F2") + " MB";
+        }
+        else if (size >= 1073741824)
+        {
+            sizeWithUnit = (size / 1024.00 / 1024.00 / 1024.00).ToString("F2") + " GB";
+        }
+    }
+}
+
+/// <summary>
+/// 正在下载文件的链接列表：包括Download、Stop
+/// 只有当Done时才会移除
+/// 并随时更新此类对应的文件
+/// </summary>
+public class DownloadingURLList
+{
+    public List<string> inDownloadingURLList = new List<string>();
 }
 
 public enum DownloadState
@@ -47,6 +80,10 @@ public enum DownloadState
     Done,
 }
 
+/// <summary>
+/// 下载任务
+/// </summary>
+[System.Serializable]
 public class IPDownloadJob
 {
     public UnityWebRequest downloadRequest;
@@ -68,10 +105,6 @@ public class IPDownloadManager : MonoBehaviour
         return _instance;
     }
 
-    private event Action<string> OnAnyDownloadJobStartEvent = null;//任一任务开始下载
-    private event Action<string> OnAnyDownloadJobPauseEvent = null;//任一任务暂停下载
-    private event Action<string> OnAnyDownloadJobCompleteEvent = null;//任一任务下载完成
-
     /// <summary>
     /// URL:下载任务请求
     /// </summary>
@@ -88,9 +121,14 @@ public class IPDownloadManager : MonoBehaviour
     }
 
     /// <summary>
-    /// 创建下载任务
+    /// 开始下载
     /// </summary>
-    public void StartDownloadJob(string url, string appointName = "")
+    public void StartDownloadJob(string url, string appointName = "",
+        Action<long> OnTotalLengthReceive = null,
+        Action<long> OnRemainingLengthReceive = null,
+        Action<float> OnDataReceive = null,
+        Action<long> OnJobDownloading = null,
+        Action<long> OnDownloadJobComplete = null)
     {
         string fileName = !string.IsNullOrEmpty(appointName) ? appointName : IPDownloadExtension.GetNameByUrl(url);
         DownloadFileInfo tempInfo = new DownloadFileInfo(fileName);
@@ -114,13 +152,16 @@ public class IPDownloadManager : MonoBehaviour
         }
 
         DownloadJobHandler jobHandler = new DownloadJobHandler(url);
-        jobHandler.OnReceiveTotalLengthEvent += (length) => { Debug.Log(length); };
-        jobHandler.OnReceiveRemainingLengthEvent += (length) => { Debug.Log(length); };
-        jobHandler.OnReceiveDataEvent += (progress) => { Debug.Log(url + " " + progress); };
+        jobHandler.OnReceiveTotalLengthEvent += OnTotalLengthReceive;
+        jobHandler.OnReceiveRemainingLengthEvent += OnRemainingLengthReceive;
+        jobHandler.OnReceiveDataEvent += OnDataReceive;
+        jobHandler.OnJobDownloadingEvent += OnJobDownloading;
         jobHandler.OnDownloadJobCompleteEvent += (str) =>
                  {
+                     OnDownloadJobComplete.Invoke(jobHandler.FileTotalLength);
                      DownloadJobRequestTable.Remove(url);
-                     Debug.Log(str);
+                     Debug.Log(url + "下载完成");
+                     RemoveDownloadJob(url);
                  };
 
         UnityWebRequest request = UnityWebRequest.Get(url);
@@ -136,9 +177,14 @@ public class IPDownloadManager : MonoBehaviour
 
         DownloadJobRequestTable.Add(url, downloadJob);
         Debug.Log(url + "下载任务启动");
+
+        AddDownloadJob(url);
     }
 
-    public void StopDownloadJob(string url)
+    /// <summary>
+    /// 暂停下载任务
+    /// </summary>
+    public void PauseDownloadJob(string url)
     {
         IPDownloadJob downloadJob = null;
         if (!TryGetIPDownloadJob(url, out downloadJob))
@@ -157,6 +203,22 @@ public class IPDownloadManager : MonoBehaviour
 
         DownloadJobRequestTable.Remove(url);
         Debug.Log(url + "下载任务暂停");
+    }
+
+    /// <summary>
+    /// 将下载任务添加至正在下载列表中 并做保存
+    /// </summary>
+    public void AddDownloadJob(string url)
+    {
+        //todo: add job into local urls list
+    }
+
+    /// <summary>
+    /// 将下载任务从正在下载列表中移除 并做保存
+    /// </summary>
+    public void RemoveDownloadJob(string url)
+    {
+        //todo: remove job from local urls list
     }
 
     private void OnApplicationQuit()
